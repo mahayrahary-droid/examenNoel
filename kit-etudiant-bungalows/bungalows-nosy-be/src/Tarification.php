@@ -35,14 +35,19 @@ final class Tarification
     }
 
     /** Calcule le prix d'une nuit avec saison et week-end (R6). */
-    public static function prixNuit(int $prixBase, string $date): int
+    public static function prixNuit(int $prixBase, string $date): array
     {
         $saison = self::saisonPourDate($date);
         $weekend = self::estWeekend($date) ? 120 : 100;
 
-        // Prix = base * saison% * weekend% / 10000, arrondi à l'ariary le plus proche (0.5 vers le haut)
         $valeur = $prixBase * $saison * $weekend;
-        return (int) floor(($valeur + 5000) / 10000);
+        $prix = (int) floor(($valeur + 5000) / 10000);
+
+        $libelleSaison = $saison === 150 ? 'haute (150%)' : ($saison === 120 ? 'moyenne (120%)' : 'basse (100%)');
+        $libelleWE = $weekend === 120 ? ' + WE (+20%)' : '';
+        $calcul = "{$prixBase} Ar × {$libelleSaison}{$libelleWE}";
+
+        return [$prix, $calcul];
     }
 
     /** Calcule le séjour minimal requis en nuits (R7). */

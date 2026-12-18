@@ -135,9 +135,9 @@ Flight::route('POST /devis', function () {
     $prixBase = (int) $bungalow['prix_base'];
 
     foreach ($nuitsList as $nuit) {
-        $prixNuit = Tarification::prixNuit($prixBase, $nuit);
+        [$prixNuit, $calcul] = Tarification::prixNuit($prixBase, $nuit);
         $sousTotal += $prixNuit;
-        $detail[] = [$nuit, $prixNuit];
+        $detail[] = [$nuit . ' (' . $calcul . ')', $prixNuit];
     }
 
     $lignes = [
