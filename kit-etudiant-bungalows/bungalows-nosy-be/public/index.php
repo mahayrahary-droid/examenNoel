@@ -196,71 +196,79 @@ Flight::route('POST /reserver', function () {
     $nuitsCount = count($nuitsList);
 
     $db = Base::ouvrir();
-    $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
-    $stmt->execute([$s['id_bungalow']]);
-    $bungalow = $stmt->fetch();
-
-    $sousTotal = 0;
-    $prixBase = (int) $bungalow['prix_base'];
-    foreach ($nuitsList as $nuit) {
-        [$prixNuit] = Tarification::prixNuit($prixBase, $nuit);
-        $sousTotal += $prixNuit;
-    }
-
-    $dureeRes = RemiseDuree::calculer($nuitsCount, $sousTotal);
-    $fideliteRes = RemiseFidelite::calculer($db, $s['email'], $jour, $nuitsList, $sousTotal);
-
-    if ($fideliteRes['montant'] > $dureeRes['montant']) {
-        $remiseMontant = $fideliteRes['montant'];
-    } else {
-        $remiseMontant = $dureeRes['montant'];
-    }
-
-    $net = $sousTotal - $remiseMontant;
-    $taxe = TaxeSejour::calculer($s['adultes'], $nuitsCount);
-    $joursAvantArrivee = Dates::ecartJours($jour, $s['arrivee']);
-    $acompte = Acompte::calculer($net, $joursAvantArrivee);
-    $creeLe = date('Y-m-d H:i:s');
-
-    $db->beginTransaction();
+    $transactionOuverte = false;
+    $indisponible = false;
     try {
-        // Revérifier la disponibilité en transaction (R15)
+        // PDO beginTransaction() ouvre une transaction SQLite différée.
+        // BEGIN IMMEDIATE réserve le verrou d'écriture avant toute lecture.
+        $db->exec('BEGIN IMMEDIATE');
+        $transactionOuverte = true;
+
         $erreursDispo = Disponibilite::verifier($db, $s['id_bungalow'], $s['arrivee'], $s['depart']);
         if (!empty($erreursDispo)) {
-            $db->rollBack();
-            page([
-                'saisie' => $s,
-                'message' => ['type' => 'erreur', 'texte' => 'Réservation impossible : le bungalow n\'est plus disponible.']
+            $db->exec('ROLLBACK');
+            $transactionOuverte = false;
+            $indisponible = true;
+        } else {
+            $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
+            $stmt->execute([$s['id_bungalow']]);
+            $bungalow = $stmt->fetch();
+
+            $sousTotal = 0;
+            $prixBase = (int) $bungalow['prix_base'];
+            foreach ($nuitsList as $nuit) {
+                [$prixNuit] = Tarification::prixNuit($prixBase, $nuit);
+                $sousTotal += $prixNuit;
+            }
+
+            $dureeRes = RemiseDuree::calculer($nuitsCount, $sousTotal);
+            $fideliteRes = RemiseFidelite::calculer($db, $s['email'], $jour, $nuitsList, $sousTotal);
+            $remiseMontant = max($dureeRes['montant'], $fideliteRes['montant']);
+            $net = $sousTotal - $remiseMontant;
+            $taxe = TaxeSejour::calculer($s['adultes'], $nuitsCount);
+            $joursAvantArrivee = Dates::ecartJours($jour, $s['arrivee']);
+            $acompte = Acompte::calculer($net, $joursAvantArrivee);
+            $creeLe = date('Y-m-d H:i:s');
+
+            $ins = $db->prepare('INSERT INTO reservation (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, "CONFIRMEE", ?, ?, ?, ?)');
+            $ins->execute([
+                $s['id_bungalow'],
+                $s['nom_client'],
+                $s['email'],
+                $s['arrivee'],
+                $s['depart'],
+                $s['adultes'],
+                $s['enfants'],
+                $net,
+                $taxe,
+                $acompte,
+                $creeLe
             ]);
-            return;
+            $db->exec('COMMIT');
+            $transactionOuverte = false;
         }
-
-        $ins = $db->prepare('INSERT INTO reservation (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, "CONFIRMEE", ?, ?, ?, ?)');
-        $ins->execute([
-            $s['id_bungalow'],
-            $s['nom_client'],
-            $s['email'],
-            $s['arrivee'],
-            $s['depart'],
-            $s['adultes'],
-            $s['enfants'],
-            $net,
-            $taxe,
-            $acompte,
-            $creeLe
-        ]);
-        $db->commit();
-
-        page([
-            'message' => ['type' => 'ok', 'texte' => 'Réservation enregistrée avec succès ! Acompte versé : ' . number_format($acompte, 0, ',', ' ') . ' Ar.']
-        ]);
     } catch (\Throwable $e) {
-        $db->rollBack();
+        if ($transactionOuverte) {
+            $db->exec('ROLLBACK');
+        }
         page([
             'saisie' => $s,
             'message' => ['type' => 'erreur', 'texte' => 'Erreur lors de la réservation : ' . $e->getMessage()]
         ]);
+        return;
     }
+
+    if ($indisponible) {
+        page([
+            'saisie' => $s,
+            'message' => ['type' => 'erreur', 'texte' => 'Réservation impossible : le bungalow n\'est plus disponible.']
+        ]);
+        return;
+    }
+
+    page([
+        'message' => ['type' => 'ok', 'texte' => 'Réservation enregistrée avec succès ! Acompte versé : ' . number_format($acompte, 0, ',', ' ') . ' Ar.']
+    ]);
 });
 
 Flight::start();

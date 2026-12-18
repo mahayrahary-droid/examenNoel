@@ -12,6 +12,12 @@ php -S localhost:8000 -t public    # puis ouvrir http://localhost:8000
 La base SQLite `data/bungalows.sqlite` est créée au premier appel, à partir de `schema.sql` et `seed.sql`.
 Pour repartir de zéro : supprimer ce fichier.
 
+## Vérification de R15
+
+Lancez `php concurrence.php` pour comparer les réservations concurrentes sans verrou
+et avec `BEGIN IMMEDIATE`. Le script utilise une base temporaire et ne modifie pas
+`data/bungalows.sqlite`.
+
 ## Contenu
 
 | Fichier | Rôle |

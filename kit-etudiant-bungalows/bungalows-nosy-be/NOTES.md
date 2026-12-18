@@ -45,6 +45,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 16 | R12 | Acompte arrondi au millier supérieur | Arrondir 30 % du net au millier supérieur sans dépasser le net | Exemple A : 612 000 Ar donnent 184 000 Ar |
 | 17 | R12 | Arrivée dans moins de 7 jours | Demander le net entier, sans la taxe | Exemple G : acompte égal au net de 2 340 000 Ar |
 | 18 | R12 | Arrivée exactement dans 7 jours | Appliquer l'acompte de 30 %, car le net entier n'est exigé qu'à moins de 7 jours | Vérification de la limite à 7 jours |
+| 19 | R15 | Deux demandes simultanées pour les mêmes dates | Verrouiller avec `BEGIN IMMEDIATE` avant de vérifier la disponibilité et d'enregistrer | `php concurrence.php` : sans verrou, deux réservations; avec verrou, une seule |
 
 ## Table de décision de l'annulation
 
