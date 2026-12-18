@@ -75,6 +75,33 @@ Flight::route('POST /devis', function () {
         return;
     }
 
+    // R3: Capacité (adultes + enfants/2 arrondi à l'entier supérieur) et au moins un adulte (R4)
+    if ($s['adultes'] < 1) {
+        $erreurs[] = "Il faut au moins un adulte.";
+    }
+
+    $db = Base::ouvrir();
+    $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
+    $stmt->execute([$s['id_bungalow']]);
+    $bungalow = $stmt->fetch();
+
+    if (!$bungalow) {
+        $erreurs[] = "Bungalow inexistant.";
+    } else {
+        $places = (int) ceil($s['adultes'] + $s['enfants'] / 2.0);
+        if ($places > (int) $bungalow['capacite']) {
+            $erreurs[] = "Capacité insuffisante pour ce bungalow.";
+        }
+    }
+
+    if (!empty($erreurs)) {
+        page([
+            'saisie' => $s,
+            'resultat' => ['erreurs' => $erreurs, 'lignes' => [], 'detail' => [], 'reservable' => false]
+        ]);
+        return;
+    }
+
     page([
         'saisie' => $s,
         'resultat' => ['erreurs' => [], 'lignes' => [['Statut', 'Demande acceptable']], 'detail' => [], 'reservable' => true]
