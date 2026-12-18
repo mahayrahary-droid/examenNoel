@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
+use Bungalows\Tarification;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -77,7 +78,8 @@ Flight::route('POST /devis', function () {
     }
 
     // Calcul du nombre de nuits
-    $nuitsCount = count(Dates::nuits($s['arrivee'], $s['depart']));
+    $nuitsList = Dates::nuits($s['arrivee'], $s['depart']);
+    $nuitsCount = count($nuitsList);
 
     // R4: Un séjour dure 30 nuits au plus. Il faut au moins un adulte.
     if ($nuitsCount > 30) {
@@ -119,9 +121,31 @@ Flight::route('POST /devis', function () {
         return;
     }
 
+    // Calcul du sous-total des nuits (R5)
+    $sousTotal = 0;
+    $detail = [];
+    $prixBase = (int) $bungalow['prix_base'];
+
+    foreach ($nuitsList as $nuit) {
+        $saisonPct = Tarification::saisonPourDate($nuit);
+        // Week-end (R6) sera implémenté après, pour l'instant application de la saison
+        $prixNuit = (int) round($prixBase * $saisonPct / 100);
+        $sousTotal += $prixNuit;
+        $detail[] = [$nuit, $prixNuit];
+    }
+
+    $lignes = [
+        ['Sous-total des nuits', $sousTotal],
+    ];
+
     page([
         'saisie' => $s,
-        'resultat' => ['erreurs' => [], 'lignes' => [['Statut', 'Demande acceptable']], 'detail' => [], 'reservable' => true]
+        'resultat' => [
+            'erreurs' => [],
+            'lignes' => $lignes,
+            'detail' => $detail,
+            'reservable' => true
+        ]
     ]);
 });
 
