@@ -18,8 +18,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 - `Disponibilite` : vérifie l'existence du bungalow et recherche en SQL les
   réservations confirmées ou les fermetures qui chevauchent la période. Elle
   peut ignorer l'identifiant d'une réservation.
-- `RemiseDuree` : calcule la remise R8 en fonction du nombre de nuits et du sous-total.
-- `RemiseFidelite` : compte les séjours terminés du client et calcule la remise R9.
+- `RemiseDuree` : calcule la remise R8 en fonction du nombre de nuits et du sous-total
+- `RemiseFidelite` : compte les séjours terminés du client et calcule la remise R9
+- `TaxeSejour` : calcule la taxe par adulte, limitée aux sept premières nuits
 
 ## Cas limites repérés (au moins 5)
 
@@ -38,6 +39,8 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 11 | R9 | Au moins 5 séjours terminés | Accorder 8 % si le séjour n'a aucune nuit de haute saison. | Exemple D : Faly reçoit 8 %. |
 | 12 | R9 | Une nuit en haute saison | Ne pas appliquer la remise de fidélité, même avec 5 séjours terminés. | Exemple E : aucune remise de fidélité. |
 | 13 | R10 | Remises non cumulables | Retenir le taux le plus élevé; en cas d'égalité, garder la remise de durée. | Exemple C : remise de durée de 10 % retenue sur les 8 % de fidélité. |
+| 14 | R11 | Séjour de plus de 7 nuits | La taxe est calculée sur 7 nuits maximum | Exemple F : 2 adultes, taxe de 28 000 Ar pour 14 nuits |
+| 15 | R11 | Enfants présents | Les enfants ne paient pas la taxe | Exemple D : 3 adultes, taxe de 30 000 Ar pour 5 nuits |
 
 ## Table de décision de l'annulation
 

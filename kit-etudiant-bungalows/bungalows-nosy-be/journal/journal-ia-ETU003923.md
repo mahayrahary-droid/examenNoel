@@ -12,6 +12,7 @@
 | 2 | 18/12/2026 13h22 | Codex, GPT-6 | Explication de la remise des longs séjours | Modifiée | J'ai adapté la condition dans le code | Essais PHP sur 6, 7 et 14 nuits et sur l'arrondi | `92ca53b` |
 | 3 | 18/12/2026 13h39 | Codex, GPT-6 | Comprendre la remise de fidélité | Modifiée | La remise de fidélité est affichée dans le devis | Exemples D, D2, C et E vérifiés dans l'application | `710cfea` |
 | 4 | 18/12/2026 14h10 | Codex, GPT-6 | Comparer les remises de durée et de fidélité | Modifiée | Une seule remise est affichée selon le taux le plus élevé | Exemples C et D vérifiés dans l'application | `68cde3c` |
+| 5 | 18/12/2026 14h27 | Codex, GPT-6 | Calcul de la taxe de séjour | Modifiée | La taxe est ajoutée après le net des nuits | Exemples F et D vérifiés en PHP | |
 
 ## Bilan personnel
 

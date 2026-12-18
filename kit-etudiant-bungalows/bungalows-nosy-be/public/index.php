@@ -9,6 +9,7 @@ use Bungalows\Disponibilite;
 use Bungalows\RemiseDuree;
 use Bungalows\RemiseFidelite;
 use Bungalows\Tarification;
+use Bungalows\TaxeSejour;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -160,6 +161,8 @@ Flight::route('POST /devis', function () {
     }
 
     $net = $sousTotal - $remise['montant'];
+    $taxe = TaxeSejour::calculer($s['adultes'], $nuitsCount);
+    $total = $net + $taxe;
     $libelleRemise = $remise['pourcentage'] > 0
         ? 'Remise ' . $typeRemise . ' (' . $remise['pourcentage'] . ' %)'
         : 'Aucune remise';
@@ -169,6 +172,8 @@ Flight::route('POST /devis', function () {
         ['Sous-total des nuits', $sousTotal],
         [$libelleRemise, $remise['montant']],
         ['Net après remise', $net],
+        ['Taxe de séjour (sur place)', $taxe],
+        ['Total', $total],
     ];
 
     page([
