@@ -5,6 +5,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
 use Bungalows\Dates;
+use Bungalows\Disponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -78,7 +79,7 @@ Flight::route('POST /devis', function () {
     // Calcul du nombre de nuits
     $nuitsCount = count(Dates::nuits($s['arrivee'], $s['depart']));
 
-    // R4: Un séjour dure 30 nuits au plus. Il faut au moins un adulte si plus de 30 nuits (selon précision spécifique).
+    // R4: Un séjour dure 30 nuits au plus. Il faut au moins un adulte.
     if ($nuitsCount > 30) {
         $erreurs[] = "Le séjour ne peut pas dépasser 30 nuits.";
     }
@@ -87,6 +88,8 @@ Flight::route('POST /devis', function () {
     }
 
     $db = Base::ouvrir();
+    
+    // R3: Capacité
     $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
     $stmt->execute([$s['id_bungalow']]);
     $bungalow = $stmt->fetch();
@@ -97,6 +100,14 @@ Flight::route('POST /devis', function () {
         $places = (int) ceil($s['adultes'] + $s['enfants'] / 2.0);
         if ($places > (int) $bungalow['capacite']) {
             $erreurs[] = "Capacité insuffisante pour ce bungalow.";
+        }
+    }
+
+    // R2: Disponibilité (si la demande est valide sur R1, R3, R4)
+    if (empty($erreurs)) {
+        $erreursDispo = Disponibilite::verifier($db, $s['id_bungalow'], $s['arrivee'], $s['depart']);
+        foreach ($erreursDispo as $err) {
+            $erreurs[] = $err;
         }
     }
 
