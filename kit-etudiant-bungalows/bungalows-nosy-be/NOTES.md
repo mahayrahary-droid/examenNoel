@@ -1,15 +1,15 @@
 # Notes du binôme
 
-**Binôme :** Prénom NOM (A) et Prénom NOM (B)
-**Groupe / classe :**
+**Binôme :** Aina Mahay RAHARINJANAHARY (A) et Mikoja Valiavo RAMANAMIHANTA(B)
+**Groupe B/ classe :P18**
 
 ## Répartition du travail
 
 | Niveau | Personne A | Personne B |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 |R1,R3,R4|R2|
+| 2 |R5,R6,R7|R8,R9,R10,R11,R12|
+| 3 |R13,R14|R15|
 
 ## Architecture choisie
 
@@ -57,7 +57,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
 ## Réponses aux questions
 
-1. 
+1. 1. La condition unique de chevauchement de deux séjours :
+   `arrivee1 < depart2 AND depart1 > arrivee2`
+
 2. Une arrivée le jour du départ est permise car le jour du départ n'est pas
    une nuit réservée. Par exemple, un client quitte le bungalow le matin et un
    autre peut y entrer après le nettoyage le même jour.
