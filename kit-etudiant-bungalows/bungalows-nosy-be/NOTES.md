@@ -15,11 +15,20 @@
 
 Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 
+- `Disponibilite` : vérifie l'existence du bungalow et recherche en SQL les
+  réservations confirmées ou les fermetures qui chevauchent la période. Elle
+  peut ignorer l'identifiant d'une réservation.
+
 ## Cas limites repérés (au moins 5)
 
 | N° | Exigence | Cas limite | Décision prise | Comment vérifié |
 |---|---|---|---|---|
-| 1 | | | | |
+| 1 | R2 | Arrivée le jour du départ précédent | Périodes compatibles : le jour du départ n'est pas une nuit du séjour précédent. | Essai Ylang 14 → 16 janvier après un départ le 14 : disponible. |
+| 2 | R2 | Une seule nuit commune | Refuser si `arriveeExistante < departDemande` et `departExistante > arriveeDemande`. | Essai Ylang 13 → 15 janvier face au séjour 10 → 14 : refusé. |
+| 3 | R2 | Réservation annulée | Elle ne bloque pas le bungalow : seules les lignes `CONFIRMEE` sont comptées. | Essai sur une ligne `ANNULEE` : disponible. |
+| 4 | R2 | Période de fermeture | La fermeture utilise les mêmes bornes de chevauchement que les réservations. | Vanille 2 → 4 mars refusé; 27 février → 1er mars accepté. |
+| 5 | R2 | Modification d'un séjour | L'identifiant fourni est exclu du comptage des réservations en conflit. | Vérification avec l'identifiant de la réservation ignorée : disponible. |
+| 6 | R2 | Identifiant de bungalow inconnu | Retourner un refus explicite sans rechercher les périodes. | Essai avec l'identifiant 99 : refusé. |
 
 ## Table de décision de l'annulation
 
@@ -30,7 +39,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 ## Réponses aux questions
 
 1. 
-2. 
+2. Une arrivée le jour du départ est permise car le jour du départ n'est pas
+   une nuit réservée. Par exemple, un client quitte le bungalow le matin et un
+   autre peut y entrer après le nettoyage le même jour.
 
 ## Bogue le plus instructif
 
