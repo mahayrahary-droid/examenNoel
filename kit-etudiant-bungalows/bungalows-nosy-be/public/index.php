@@ -4,13 +4,13 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
-use Bungalows\Acompte;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
+use Bungalows\Tarification;
 use Bungalows\RemiseDuree;
 use Bungalows\RemiseFidelite;
-use Bungalows\Tarification;
 use Bungalows\TaxeSejour;
+use Bungalows\Acompte;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
 
@@ -81,11 +81,9 @@ Flight::route('POST /devis', function () {
         return;
     }
 
-    // Calcul du nombre de nuits
     $nuitsList = Dates::nuits($s['arrivee'], $s['depart']);
     $nuitsCount = count($nuitsList);
 
-    // R4: Un séjour dure 30 nuits au plus. Il faut au moins un adulte.
     if ($nuitsCount > 30) {
         $erreurs[] = "Le séjour ne peut pas dépasser 30 nuits.";
     }
@@ -95,7 +93,6 @@ Flight::route('POST /devis', function () {
 
     $db = Base::ouvrir();
     
-    // R3: Capacité
     $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
     $stmt->execute([$s['id_bungalow']]);
     $bungalow = $stmt->fetch();
@@ -109,7 +106,6 @@ Flight::route('POST /devis', function () {
         }
     }
 
-    // R2: Disponibilité (si la demande est valide sur R1, R3, R4)
     if (empty($erreurs)) {
         $erreursDispo = Disponibilite::verifier($db, $s['id_bungalow'], $s['arrivee'], $s['depart']);
         foreach ($erreursDispo as $err) {
@@ -117,7 +113,6 @@ Flight::route('POST /devis', function () {
         }
     }
 
-    // R7: Séjour minimal (contrôlé si la demande est valide)
     if (empty($erreurs)) {
         $minNuits = Tarification::sejourMinimal($nuitsList);
         if ($nuitsCount < $minNuits) {
@@ -133,7 +128,7 @@ Flight::route('POST /devis', function () {
         return;
     }
 
-    // Calcul du sous-total des nuits (R5, R6)
+    // Calcul du sous-total, des remises, de la taxe et de l'acompte
     $sousTotal = 0;
     $detail = [];
     $prixBase = (int) $bungalow['prix_base'];
@@ -144,41 +139,43 @@ Flight::route('POST /devis', function () {
         $detail[] = [$nuit . ' (' . $calcul . ')', $prixNuit];
     }
 
-    $remiseDuree = RemiseDuree::calculer($nuitsCount, $sousTotal);
-    $remiseFidelite = RemiseFidelite::calculer(
-        $db,
-        $s['email'],
-        $jour,
-        $nuitsList,
-        $sousTotal
-    );
+    $dureeRes = RemiseDuree::calculer($nuitsCount, $sousTotal);
+    $fideliteRes = RemiseFidelite::calculer($db, $s['email'], $jour, $nuitsList, $sousTotal);
 
-    $remise = $remiseDuree;
-    $typeRemise = $remiseDuree['pourcentage'] > 0 ? 'longue durée' : 'aucune';
-    // R10 : en cas d'égalité, garder la remise de durée.
-    if ($remiseFidelite['pourcentage'] > $remiseDuree['pourcentage']) {
-        $remise = $remiseFidelite;
-        $typeRemise = 'fidélité';
+    // R10: non cumulables, on garde la plus forte. En cas d'égalité, durée.
+    if ($fideliteRes['montant'] > $dureeRes['montant']) {
+        $remiseNom = "Remise de fidélité ({$fideliteRes['pourcentage']}%)";
+        $remiseMontant = $fideliteRes['montant'];
+    } elseif ($dureeRes['montant'] > $fideliteRes['montant']) {
+        $remiseNom = "Remise de longue durée ({$dureeRes['pourcentage']}%)";
+        $remiseMontant = $dureeRes['montant'];
+    } else {
+        if ($fideliteRes['pourcentage'] >= $dureeRes['pourcentage'] && $fideliteRes['pourcentage'] > 0) {
+            $remiseNom = "Remise de fidélité ({$fideliteRes['pourcentage']}%)";
+            $remiseMontant = $fideliteRes['montant'];
+        } else {
+            $remiseNom = "Remise de longue durée ({$dureeRes['pourcentage']}%)";
+            $remiseMontant = $dureeRes['montant'];
+        }
     }
 
-    $net = $sousTotal - $remise['montant'];
+    $net = $sousTotal - $remiseMontant;
     $taxe = TaxeSejour::calculer($s['adultes'], $nuitsCount);
     $total = $net + $taxe;
+
     $joursAvantArrivee = Dates::ecartJours($jour, $s['arrivee']);
     $acompte = Acompte::calculer($net, $joursAvantArrivee);
-    $libelleRemise = $remise['pourcentage'] > 0
-        ? 'Remise ' . $typeRemise . ' (' . $remise['pourcentage'] . ' %)'
-        : 'Aucune remise';
 
     $lignes = [
-        ['Nombre de nuits', $nuitsCount . ' nuits'],
         ['Sous-total des nuits', $sousTotal],
-        [$libelleRemise, $remise['montant']],
-        ['Net après remise', $net],
-        ['Taxe de séjour (sur place)', $taxe],
-        ['Total', $total],
-        ['Acompte à payer en ligne', $acompte],
     ];
+    if ($remiseMontant > 0) {
+        $lignes[] = [$remiseNom, -$remiseMontant];
+    }
+    $lignes[] = ['Net (séjour)', $net];
+    $lignes[] = ['Taxe de séjour (sur place)', $taxe];
+    $lignes[] = ['Total', $total];
+    $lignes[] = ["Acompte exigé (versé)", $acompte];
 
     page([
         'saisie' => $s,
@@ -189,6 +186,81 @@ Flight::route('POST /devis', function () {
             'reservable' => true
         ]
     ]);
+});
+
+Flight::route('POST /reserver', function () {
+    $s = demande();
+    $jour = jourDuFormulaire();
+
+    $nuitsList = Dates::nuits($s['arrivee'], $s['depart']);
+    $nuitsCount = count($nuitsList);
+
+    $db = Base::ouvrir();
+    $stmt = $db->prepare('SELECT * FROM bungalow WHERE id = ?');
+    $stmt->execute([$s['id_bungalow']]);
+    $bungalow = $stmt->fetch();
+
+    $sousTotal = 0;
+    $prixBase = (int) $bungalow['prix_base'];
+    foreach ($nuitsList as $nuit) {
+        [$prixNuit] = Tarification::prixNuit($prixBase, $nuit);
+        $sousTotal += $prixNuit;
+    }
+
+    $dureeRes = RemiseDuree::calculer($nuitsCount, $sousTotal);
+    $fideliteRes = RemiseFidelite::calculer($db, $s['email'], $jour, $nuitsList, $sousTotal);
+
+    if ($fideliteRes['montant'] > $dureeRes['montant']) {
+        $remiseMontant = $fideliteRes['montant'];
+    } else {
+        $remiseMontant = $dureeRes['montant'];
+    }
+
+    $net = $sousTotal - $remiseMontant;
+    $taxe = TaxeSejour::calculer($s['adultes'], $nuitsCount);
+    $joursAvantArrivee = Dates::ecartJours($jour, $s['arrivee']);
+    $acompte = Acompte::calculer($net, $joursAvantArrivee);
+    $creeLe = date('Y-m-d H:i:s');
+
+    $db->beginTransaction();
+    try {
+        // Revérifier la disponibilité en transaction (R15)
+        $erreursDispo = Disponibilite::verifier($db, $s['id_bungalow'], $s['arrivee'], $s['depart']);
+        if (!empty($erreursDispo)) {
+            $db->rollBack();
+            page([
+                'saisie' => $s,
+                'message' => ['type' => 'erreur', 'texte' => 'Réservation impossible : le bungalow n\'est plus disponible.']
+            ]);
+            return;
+        }
+
+        $ins = $db->prepare('INSERT INTO reservation (id_bungalow, nom_client, email, arrivee, depart, adultes, enfants, statut, net, taxe, verse, cree_le) VALUES (?, ?, ?, ?, ?, ?, ?, "CONFIRMEE", ?, ?, ?, ?)');
+        $ins->execute([
+            $s['id_bungalow'],
+            $s['nom_client'],
+            $s['email'],
+            $s['arrivee'],
+            $s['depart'],
+            $s['adultes'],
+            $s['enfants'],
+            $net,
+            $taxe,
+            $acompte,
+            $creeLe
+        ]);
+        $db->commit();
+
+        page([
+            'message' => ['type' => 'ok', 'texte' => 'Réservation enregistrée avec succès ! Acompte versé : ' . number_format($acompte, 0, ',', ' ') . ' Ar.']
+        ]);
+    } catch (\Throwable $e) {
+        $db->rollBack();
+        page([
+            'saisie' => $s,
+            'message' => ['type' => 'erreur', 'texte' => 'Erreur lors de la réservation : ' . $e->getMessage()]
+        ]);
+    }
 });
 
 Flight::start();
