@@ -21,6 +21,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 - `RemiseDuree` : calcule la remise R8 en fonction du nombre de nuits et du sous-total
 - `RemiseFidelite` : compte les séjours terminés du client et calcule la remise R9
 - `TaxeSejour` : calcule la taxe par adulte, limitée aux sept premières nuits
+- `Acompte` : calcule le montant à verser en ligne à partir du net
 
 ## Cas limites repérés (au moins 5)
 
@@ -41,6 +42,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 13 | R10 | Remises non cumulables | Retenir le taux le plus élevé; en cas d'égalité, garder la remise de durée. | Exemple C : remise de durée de 10 % retenue sur les 8 % de fidélité. |
 | 14 | R11 | Séjour de plus de 7 nuits | La taxe est calculée sur 7 nuits maximum | Exemple F : 2 adultes, taxe de 28 000 Ar pour 14 nuits |
 | 15 | R11 | Enfants présents | Les enfants ne paient pas la taxe | Exemple D : 3 adultes, taxe de 30 000 Ar pour 5 nuits |
+| 16 | R12 | Acompte arrondi au millier supérieur | Arrondir 30 % du net au millier supérieur sans dépasser le net | Exemple A : 612 000 Ar donnent 184 000 Ar |
+| 17 | R12 | Arrivée dans moins de 7 jours | Demander le net entier, sans la taxe | Exemple G : acompte égal au net de 2 340 000 Ar |
+| 18 | R12 | Arrivée exactement dans 7 jours | Appliquer l'acompte de 30 %, car le net entier n'est exigé qu'à moins de 7 jours | Vérification de la limite à 7 jours |
 
 ## Table de décision de l'annulation
 

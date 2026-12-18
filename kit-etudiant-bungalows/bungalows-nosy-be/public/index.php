@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use Bungalows\Base;
+use Bungalows\Acompte;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
 use Bungalows\RemiseDuree;
@@ -163,6 +164,8 @@ Flight::route('POST /devis', function () {
     $net = $sousTotal - $remise['montant'];
     $taxe = TaxeSejour::calculer($s['adultes'], $nuitsCount);
     $total = $net + $taxe;
+    $joursAvantArrivee = Dates::ecartJours($jour, $s['arrivee']);
+    $acompte = Acompte::calculer($net, $joursAvantArrivee);
     $libelleRemise = $remise['pourcentage'] > 0
         ? 'Remise ' . $typeRemise . ' (' . $remise['pourcentage'] . ' %)'
         : 'Aucune remise';
@@ -174,6 +177,7 @@ Flight::route('POST /devis', function () {
         ['Net après remise', $net],
         ['Taxe de séjour (sur place)', $taxe],
         ['Total', $total],
+        ['Acompte à payer en ligne', $acompte],
     ];
 
     page([
