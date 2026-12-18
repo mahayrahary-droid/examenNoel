@@ -9,8 +9,9 @@
 | N° | Heure | Outil et modèle | Demande (résumé en une phrase) | Réponse : gardée, modifiée ou rejetée | Vos modifications | Vérification faite (jeu d'essai, relecture) | Hash du commit |
 |---|---|---|---|---|---|---|---|
 | 1 | 18/12/2026 11h30 | Codex, GPT-6 | Comprendre et mettre en place le contrôle de disponibilité R2. | Aide utilisée comme point de départ, puis relue. | J'ai relu la condition de chevauchement et le contrôle SQL pour pouvoir expliquer leur rôle. | Contrôle PHP et essais SQLite en mémoire sur les cas de chevauchement, fermeture et réservation ignorée. | `f17aff0` |
-| 2 | 18/12/2026 13h22 | Codex, GPT-6 | Aide ponctuelle pour comprendre la remise des longs séjours. | Modifiée | J'ai adapté la condition dans le code | Essais PHP sur 6, 7 et 14 nuits et sur l'arrondi | `92ca53b` |
-| 3 | 18/12/2026 13h39 | Codex, GPT-6 | Aide ponctuelle pour la remise de fidélité | Modifiée | La remise de fidélité est affichée dans le devis | Exemples D, D2, C et E vérifiés dans l'application | `710cfea` |
+| 2 | 18/12/2026 13h22 | Codex, GPT-6 | Explication de la remise des longs séjours | Modifiée | J'ai adapté la condition dans le code | Essais PHP sur 6, 7 et 14 nuits et sur l'arrondi | `92ca53b` |
+| 3 | 18/12/2026 13h39 | Codex, GPT-6 | Comprendre la remise de fidélité | Modifiée | La remise de fidélité est affichée dans le devis | Exemples D, D2, C et E vérifiés dans l'application | `710cfea` |
+| 4 | 18/12/2026 14h10 | Codex, GPT-6 | Comparer les remises de durée et de fidélité | Modifiée | Une seule remise est affichée selon le taux le plus élevé | Exemples C et D vérifiés dans l'application | |
 
 ## Bilan personnel
 

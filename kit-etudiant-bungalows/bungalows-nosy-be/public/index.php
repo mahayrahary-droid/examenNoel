@@ -153,6 +153,7 @@ Flight::route('POST /devis', function () {
 
     $remise = $remiseDuree;
     $typeRemise = $remiseDuree['pourcentage'] > 0 ? 'longue durée' : 'aucune';
+    // R10 : en cas d'égalité, garder la remise de durée.
     if ($remiseFidelite['pourcentage'] > $remiseDuree['pourcentage']) {
         $remise = $remiseFidelite;
         $typeRemise = 'fidélité';

@@ -11,6 +11,7 @@
 | 1 | 18/12/2026 11h25 | 1 | Disponibilité R2 | `f17aff0` | Chevauchement, départ/arrivée le même jour, fermeture, réservation annulée et réservation ignorée | Vérifications manuelles avec SQLite en mémoire. |
 | 2 | 18/12/2026 13h22 | 2 | Remise de durée R8, intégrée au devis | `92ca53b` | Seuils de 7 et 14 nuits; exemple F | Vérification dans l'application : remise de 555 000 Ar et net de 3 145 000 Ar |
 | 3 | 18/12/2026 13h39 | 2 | Remise de fidélité R9 | `710cfea` | Exemples C, D, D2 et E | Vérification dans l'application : Faly 8 %, Rakoto 5 %, pas de fidélité en haute saison. |
+| 4 | 18/12/2026 14h10 | 2 | Choix d'une seule remise R10 | | Exemples C et D | C : durée 10 % retenue; D : fidélité 8 % retenue |
 
 ## Relectures croisées
 
