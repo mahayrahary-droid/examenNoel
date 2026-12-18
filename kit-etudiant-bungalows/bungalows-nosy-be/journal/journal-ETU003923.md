@@ -14,6 +14,7 @@
 | 4 | 18/12/2026 14h10 | 2 | Choix d'une seule remise R10 | `68cde3c` | Exemples C et D | C : durée 10 % retenue; D : fidélité 8 % retenue |
 | 5 | 18/12/2026 14h27 | 2 | Taxe de séjour R11 | `a35f844` | Exemples F et D | F : 28 000 Ar pour 2 adultes; D : 30 000 Ar pour 3 adultes |
 | 6 | 18/12/2026 14h50 | 2 | Acompte R12 | `95c89b7` | Exemples A et G et limite des 7 jours | Vérification du montant et de l'arrondi dans l'application |
+| 7 | 18/12/2026 16h07 | 3 | Réservation sûre R15 | `6c252f1` | Deux demandes simultanées pour les mêmes dates | `php concurrence.php` : 2 confirmations sans verrou, une seule avec verrou. |
 
 ## Relectures croisées
 
@@ -24,6 +25,6 @@
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | `niveau-1` | |
-| 2 | `niveau-2` | |
-| 3 | `niveau-3` | |
+| 1 | `niveau-1` | `9f5cbd0` |
+| 2 | `niveau-2` | `1ddad03` |
+| 3 | `niveau-3` | — (pas encore posée) |

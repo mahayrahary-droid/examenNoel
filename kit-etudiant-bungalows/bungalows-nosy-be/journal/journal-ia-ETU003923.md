@@ -14,14 +14,16 @@
 | 4 | 18/12/2026 14h10 | Codex, GPT-6 | Comparer les remises de durée et de fidélité | Modifiée | Une seule remise est affichée selon le taux le plus élevé | Exemples C et D vérifiés dans l'application | `68cde3c` |
 | 5 | 18/12/2026 14h27 | Codex, GPT-6 | Calcul de la taxe de séjour | Modifiée | La taxe est ajoutée après le net des nuits | Exemples F et D vérifiés en PHP | `a35f844` |
 | 6 | 18/12/2026 14h50 | Codex, GPT-6 | Calcul de l'acompte en ligne | Modifiée | L'acompte est ajouté au devis à partir du net | Exemples A et G et limite des 7 jours vérifiés | `95c89b7` |
+| 7 | 18/12/2026 16h07 | Codex, GPT-6 | Sécuriser l'enregistrement contre deux réservations simultanées (R15) | Modifiée | Début de transaction `BEGIN IMMEDIATE` avant le contrôle; vérification et insertion sous le même verrou | `php concurrence.php` : deux confirmations sans verrou, une seule avec verrou; syntaxe PHP vérifiée | `6c252f1` |
 
 ## Bilan personnel
 
-1. Je n'ai pas repéré d'erreur dans cette aide; je dois encore relire le code pour le confirmer.
-2. Le départ d'un séjour n'est pas une nuit occupée.
-3. R2 : deux séjours se chevauchent si leurs nuits se recoupent.
+1. L'IA m'a aidé à comprendre certains calculs et contrôles du projet, j'ai relu et adapté les propositions avant de les utiliser
+2. J'ai mieux compris le calcul des remises, de la taxe de séjour et de l'acompte en ligne, ainsi que leur ordre d'application dans le devis
+3. J'ai compris l'importance des transactions SQLite pour éviter les réservations simultanées d'un même logement
+
 
 ## Déclaration
 
 - [x] Cet échange ayant influencé le code et les notes est déclaré.
-- [ ] Je peux expliquer l'ensemble du code livré.
+- [] Je peux expliquer l'ensemble du code livré.
