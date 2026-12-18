@@ -7,6 +7,7 @@ use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
 use Bungalows\RemiseDuree;
+use Bungalows\RemiseFidelite;
 use Bungalows\Tarification;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -141,13 +142,31 @@ Flight::route('POST /devis', function () {
         $detail[] = [$nuit . ' (' . $calcul . ')', $prixNuit];
     }
 
-    $remise = RemiseDuree::calculer($nuitsCount, $sousTotal);
+    $remiseDuree = RemiseDuree::calculer($nuitsCount, $sousTotal);
+    $remiseFidelite = RemiseFidelite::calculer(
+        $db,
+        $s['email'],
+        $jour,
+        $nuitsList,
+        $sousTotal
+    );
+
+    $remise = $remiseDuree;
+    $typeRemise = $remiseDuree['pourcentage'] > 0 ? 'longue durée' : 'aucune';
+    if ($remiseFidelite['pourcentage'] > $remiseDuree['pourcentage']) {
+        $remise = $remiseFidelite;
+        $typeRemise = 'fidélité';
+    }
+
     $net = $sousTotal - $remise['montant'];
+    $libelleRemise = $remise['pourcentage'] > 0
+        ? 'Remise ' . $typeRemise . ' (' . $remise['pourcentage'] . ' %)'
+        : 'Aucune remise';
 
     $lignes = [
         ['Nombre de nuits', $nuitsCount . ' nuits'],
         ['Sous-total des nuits', $sousTotal],
-        ['Remise longue durée (' . $remise['pourcentage'] . ' %)', $remise['montant']],
+        [$libelleRemise, $remise['montant']],
         ['Net après remise', $net],
     ];
 

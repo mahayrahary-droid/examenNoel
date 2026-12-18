@@ -19,6 +19,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
   réservations confirmées ou les fermetures qui chevauchent la période. Elle
   peut ignorer l'identifiant d'une réservation.
 - `RemiseDuree` : calcule la remise R8 en fonction du nombre de nuits et du sous-total.
+- `RemiseFidelite` : compte les séjours terminés du client et calcule la remise R9.
 
 ## Cas limites repérés (au moins 5)
 
@@ -33,6 +34,10 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 7 | R8 | Séjour sous le seuil | Aucune remise avant 7 nuits. | 6 nuits : 0 %. |
 | 8 | R8 | Seuils de durée | 7 nuits donnent 10 %; 14 nuits donnent 15 %. | Essais aux seuils de 7 et 14 nuits. |
 | 9 | R8 | Remise avec demi-ariary | Arrondir au plus proche, 0,5 vers le haut, avec des entiers. | Sous-total 1 005 Ar à 10 % : remise 101 Ar. |
+| 10 | R9 | Courriel avec majuscules et espaces | Comparer les courriels sans tenir compte de la casse ni des espaces autour. | ` FALY@EXEMPLE.MG ` retrouve les séjours de Faly. |
+| 11 | R9 | Au moins 5 séjours terminés | Accorder 8 % si le séjour n'a aucune nuit de haute saison. | Exemple D : Faly reçoit 8 %. |
+| 12 | R9 | Une nuit en haute saison | Ne pas appliquer la remise de fidélité, même avec 5 séjours terminés. | Exemple E : aucune remise de fidélité. |
+| 13 | R10 | Remises non cumulables | Retenir le taux le plus élevé; en cas d'égalité, garder la remise de durée. | Exemple C : remise de durée de 10 % retenue sur les 8 % de fidélité. |
 
 ## Table de décision de l'annulation
 

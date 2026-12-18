@@ -10,6 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | 1 | 18/12/2026 11h30 | Codex, GPT-6 | Comprendre et mettre en place le contrôle de disponibilité R2. | Aide utilisée comme point de départ, puis relue. | J'ai relu la condition de chevauchement et le contrôle SQL pour pouvoir expliquer leur rôle. | Contrôle PHP et essais SQLite en mémoire sur les cas de chevauchement, fermeture et réservation ignorée. | `f17aff0` |
 | 2 | 18/12/2026 13h22 | Codex, GPT-6 | Aide ponctuelle pour comprendre la remise des longs séjours. | Modifiée | J'ai adapté la condition dans le code | Essais PHP sur 6, 7 et 14 nuits et sur l'arrondi | `92ca53b` |
+| 3 | 18/12/2026 13h39 | Codex, GPT-6 | Aide ponctuelle pour la remise de fidélité | Modifiée | La remise de fidélité est affichée dans le devis | Exemples D, D2, C et E vérifiés dans l'application | |
 
 ## Bilan personnel
 
