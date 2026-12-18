@@ -79,9 +79,6 @@ Flight::route('POST /devis', function () {
     $nuitsCount = count(Dates::nuits($s['arrivee'], $s['depart']));
 
     // R4: Un séjour dure 30 nuits au plus. Il faut au moins un adulte si plus de 30 nuits (selon précision spécifique).
-    if ($nuitsCount > 30) {
-        $erreurs[] = "Le séjour ne peut pas dépasser 30 nuits.";
-    }
     if ($nuitsCount > 30 && $s['adultes'] < 1) {
         $erreurs[] = "Il faut au moins un adulte pour un séjour de plus de 30 nuits.";
     }
