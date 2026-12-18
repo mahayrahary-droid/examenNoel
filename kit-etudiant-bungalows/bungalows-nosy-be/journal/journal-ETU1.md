@@ -10,11 +10,12 @@
 | 1 | 18/12 11h20 | 1 | Validation des dates (R1) | `eea1600` | Départ = arrivée : refus | Utilisation de Dates::lire pour rejeter le 30 février |
 | 2 | 18/12 11h45 | 1 | Contrôle de capacité et adulte (R3, R4) | `b49781c` | Vanille 2/5 enfants : refus | Arrondi supérieur avec ceil et vérification d'adulte |
 | 3 | 18/12 12h10 | 1 | Ajustement règle adulte (>30 nuits) | `3b07033` | Séjour >30 nuits requiert 1 adulte | Adaptation conditionnelle |
+| 4 | 18/12 12h30 | 1 | Contrôle de disponibilité (R2) | `f1a59e5` | Chevauchement de réservations / fermetures | Utilisation de la classe Disponibilite |
 
 ## Étiquettes de fin de niveau posées par moi
 
 | Niveau | Étiquette Git | Hash |
 |---|---|---|
-| 1 | | |
+| 1 | `niveau-1` | `f1a59e5` |
 | 2 | | |
 | 3 | | |
