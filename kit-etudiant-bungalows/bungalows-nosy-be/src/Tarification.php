@@ -56,11 +56,11 @@ final class Tarification
         $min = 1;
         foreach ($nuits as $nuit) {
             $mmjj = substr($nuit, 5);
-            // Entre le 24 décembre et le 1er janvier (12-24 à 12-31 ou 01-01) -> 5 nuits
+            // Entre le 24 décembre et le 1er janvier (inclus) : 12-24 à 12-31 ou 01-01
             if (($mmjj >= '12-24' && $mmjj <= '12-31') || $mmjj === '01-01') {
                 $min = max($min, 5);
             }
-            // Haute saison -> 3 nuits
+            // Sinon si au moins une nuit est de haute saison : 3 nuits
             if (self::saisonPourDate($nuit) === 150) {
                 $min = max($min, 3);
             }
