@@ -13,7 +13,7 @@
 | 3 | 18/12/2026 13h39 | 2 | Remise de fidélité R9 | `710cfea` | Exemples C, D, D2 et E | Vérification dans l'application : Faly 8 %, Rakoto 5 %, pas de fidélité en haute saison. |
 | 4 | 18/12/2026 14h10 | 2 | Choix d'une seule remise R10 | `68cde3c` | Exemples C et D | C : durée 10 % retenue; D : fidélité 8 % retenue |
 | 5 | 18/12/2026 14h27 | 2 | Taxe de séjour R11 | `a35f844` | Exemples F et D | F : 28 000 Ar pour 2 adultes; D : 30 000 Ar pour 3 adultes |
-| 6 | 18/12/2026 14h50 | 2 | Acompte R12 | | Exemples A et G et limite des 7 jours | Vérification du montant et de l'arrondi dans l'application |
+| 6 | 18/12/2026 14h50 | 2 | Acompte R12 | `95c89b7` | Exemples A et G et limite des 7 jours | Vérification du montant et de l'arrondi dans l'application |
 
 ## Relectures croisées
 
