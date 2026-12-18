@@ -8,7 +8,7 @@
 
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
-| 1 | 18/12/2026 11h25 | 1 | Disponibilité R2 | À compléter après autorisation du commit | Chevauchement, départ/arrivée le même jour, fermeture, réservation annulée et réservation ignorée | Vérifications manuelles avec SQLite en mémoire. |
+| 1 | 18/12/2026 11h25 | 1 | Disponibilité R2 | `f17aff0` | Chevauchement, départ/arrivée le même jour, fermeture, réservation annulée et réservation ignorée | Vérifications manuelles avec SQLite en mémoire. |
 
 ## Relectures croisées
 
