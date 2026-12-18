@@ -3,12 +3,13 @@ declare(strict_types=1);
 
 namespace Bungalows;
 
+use DateTimeImmutable;
+
 final class Tarification
 {
     /** Retourne le pourcentage de saison pour une date donnée (format AAAA-MM-JJ). */
     public static function saisonPourDate(string $date): int
     {
-        // Extraction du mois et du jour sans l'année pour gérer les périodes cycliques
         $mmjj = substr($date, 5); // MM-JJ
 
         // Haute saison : 15 juillet au 15 septembre (07-15 à 09-15), et 15 décembre au 5 janvier (12-15 à 01-05)
@@ -21,7 +22,44 @@ final class Tarification
             return 120;
         }
 
-        // Basse saison : le reste (6 janvier au 30 avril, 1er au 14 décembre)
+        // Basse saison : le reste
         return 100;
+    }
+
+    /** Vérifie si une date est un week-end (vendredi ou samedi soir). */
+    public static function estWeekend(string $date): bool
+    {
+        $dt = new DateTimeImmutable($date);
+        $jourSemaine = (int) $dt->format('N'); // 5 = vendredi, 6 = samedi, 7 = dimanche
+        return $jourSemaine === 5 || $jourSemaine === 6;
+    }
+
+    /** Calcule le prix d'une nuit avec saison et week-end (R6). */
+    public static function prixNuit(int $prixBase, string $date): int
+    {
+        $saison = self::saisonPourDate($date);
+        $weekend = self::estWeekend($date) ? 120 : 100;
+
+        // Prix = base * saison% * weekend% / 10000, arrondi à l'ariary le plus proche (0.5 vers le haut)
+        $valeur = $prixBase * $saison * $weekend;
+        return (int) floor(($valeur + 5000) / 10000);
+    }
+
+    /** Calcule le séjour minimal requis en nuits (R7). */
+    public static function sejourMinimal(array $nuits): int
+    {
+        $min = 1;
+        foreach ($nuits as $nuit) {
+            $mmjj = substr($nuit, 5);
+            // Entre le 24 décembre et le 1er janvier (12-24 à 12-31 ou 01-01) -> 5 nuits
+            if (($mmjj >= '12-24' && $mmjj <= '12-31') || $mmjj === '01-01') {
+                $min = max($min, 5);
+            }
+            // Haute saison -> 3 nuits
+            if (self::saisonPourDate($nuit) === 150) {
+                $min = max($min, 3);
+            }
+        }
+        return $min;
     }
 }

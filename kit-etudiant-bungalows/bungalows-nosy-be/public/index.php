@@ -113,6 +113,14 @@ Flight::route('POST /devis', function () {
         }
     }
 
+    // R7: Séjour minimal (contrôlé si la demande est valide)
+    if (empty($erreurs)) {
+        $minNuits = Tarification::sejourMinimal($nuitsList);
+        if ($nuitsCount < $minNuits) {
+            $erreurs[] = "Le séjour minimal requis est de {$minNuits} nuits pour cette période.";
+        }
+    }
+
     if (!empty($erreurs)) {
         page([
             'saisie' => $s,
@@ -121,15 +129,13 @@ Flight::route('POST /devis', function () {
         return;
     }
 
-    // Calcul du sous-total des nuits (R5)
+    // Calcul du sous-total des nuits (R5, R6)
     $sousTotal = 0;
     $detail = [];
     $prixBase = (int) $bungalow['prix_base'];
 
     foreach ($nuitsList as $nuit) {
-        $saisonPct = Tarification::saisonPourDate($nuit);
-        // Week-end (R6) sera implémenté après, pour l'instant application de la saison
-        $prixNuit = (int) round($prixBase * $saisonPct / 100);
+        $prixNuit = Tarification::prixNuit($prixBase, $nuit);
         $sousTotal += $prixNuit;
         $detail[] = [$nuit, $prixNuit];
     }
