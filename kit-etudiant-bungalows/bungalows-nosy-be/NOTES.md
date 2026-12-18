@@ -18,6 +18,7 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 - `Disponibilite` : vérifie l'existence du bungalow et recherche en SQL les
   réservations confirmées ou les fermetures qui chevauchent la période. Elle
   peut ignorer l'identifiant d'une réservation.
+- `RemiseDuree` : calcule la remise R8 en fonction du nombre de nuits et du sous-total.
 
 ## Cas limites repérés (au moins 5)
 
@@ -29,6 +30,9 @@ Classes créées dans `src/` et rôle de chacune (une ligne par classe).
 | 4 | R2 | Période de fermeture | La fermeture utilise les mêmes bornes de chevauchement que les réservations. | Vanille 2 → 4 mars refusé; 27 février → 1er mars accepté. |
 | 5 | R2 | Modification d'un séjour | L'identifiant fourni est exclu du comptage des réservations en conflit. | Vérification avec l'identifiant de la réservation ignorée : disponible. |
 | 6 | R2 | Identifiant de bungalow inconnu | Retourner un refus explicite sans rechercher les périodes. | Essai avec l'identifiant 99 : refusé. |
+| 7 | R8 | Séjour sous le seuil | Aucune remise avant 7 nuits. | 6 nuits : 0 %. |
+| 8 | R8 | Seuils de durée | 7 nuits donnent 10 %; 14 nuits donnent 15 %. | Essais aux seuils de 7 et 14 nuits. |
+| 9 | R8 | Remise avec demi-ariary | Arrondir au plus proche, 0,5 vers le haut, avec des entiers. | Sous-total 1 005 Ar à 10 % : remise 101 Ar. |
 
 ## Table de décision de l'annulation
 

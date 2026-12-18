@@ -9,6 +9,7 @@
 | N° | Date et heure | Niveau | Tâche réalisée | Hash du commit | Jeu d'essai vérifié | Remarque |
 |---|---|---|---|---|---|---|
 | 1 | 18/12/2026 11h25 | 1 | Disponibilité R2 | `f17aff0` | Chevauchement, départ/arrivée le même jour, fermeture, réservation annulée et réservation ignorée | Vérifications manuelles avec SQLite en mémoire. |
+| 2 | 18/12/2026 13h22 | 2 | Remise de durée R8, intégrée au devis | À compléter après commit | Seuils de 7 et 14 nuits; exemple F | Vérification dans l'application : remise de 555 000 Ar et net de 3 145 000 Ar |
 
 ## Relectures croisées
 

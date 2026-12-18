@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 use Bungalows\Base;
 use Bungalows\Dates;
 use Bungalows\Disponibilite;
+use Bungalows\RemiseDuree;
 use Bungalows\Tarification;
 
 Flight::set('flight.views.path', __DIR__ . '/../app/views');
@@ -140,8 +141,14 @@ Flight::route('POST /devis', function () {
         $detail[] = [$nuit . ' (' . $calcul . ')', $prixNuit];
     }
 
+    $remise = RemiseDuree::calculer($nuitsCount, $sousTotal);
+    $net = $sousTotal - $remise['montant'];
+
     $lignes = [
+        ['Nombre de nuits', $nuitsCount . ' nuits'],
         ['Sous-total des nuits', $sousTotal],
+        ['Remise longue durée (' . $remise['pourcentage'] . ' %)', $remise['montant']],
+        ['Net après remise', $net],
     ];
 
     page([
