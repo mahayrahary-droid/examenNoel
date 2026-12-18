@@ -12,7 +12,7 @@
 | 2 | 18/12/2026 13h22 | 2 | Remise de durée R8, intégrée au devis | `92ca53b` | Seuils de 7 et 14 nuits; exemple F | Vérification dans l'application : remise de 555 000 Ar et net de 3 145 000 Ar |
 | 3 | 18/12/2026 13h39 | 2 | Remise de fidélité R9 | `710cfea` | Exemples C, D, D2 et E | Vérification dans l'application : Faly 8 %, Rakoto 5 %, pas de fidélité en haute saison. |
 | 4 | 18/12/2026 14h10 | 2 | Choix d'une seule remise R10 | `68cde3c` | Exemples C et D | C : durée 10 % retenue; D : fidélité 8 % retenue |
-| 5 | 18/12/2026 14h27 | 2 | Taxe de séjour R11 | | Exemples F et D | F : 28 000 Ar pour 2 adultes; D : 30 000 Ar pour 3 adultes |
+| 5 | 18/12/2026 14h27 | 2 | Taxe de séjour R11 | `a35f844` | Exemples F et D | F : 28 000 Ar pour 2 adultes; D : 30 000 Ar pour 3 adultes |
 
 ## Relectures croisées
 
